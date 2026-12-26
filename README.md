@@ -23,17 +23,24 @@
    ```
 
 2. 取得原始碼，兩種方式擇一：
-   - 從 [Releases](https://github.com/MbaoWang/mac-mousedetect/releases) 下載最新版的 Source code (zip) 並解壓縮。
-   - 用 git 下載：
 
-     ```bash
-     git clone https://github.com/MbaoWang/mac-mousedetect.git
-     ```
-
-3. 在該資料夾執行：
+   **用 git 下載：**
 
    ```bash
-   xattr -dr com.apple.quarantine . ; ./scripts/install.sh
+   git clone https://github.com/MbaoWang/mac-mousedetect.git ~/Downloads/mac-mousedetect && cd ~/Downloads/mac-mousedetect
+   ```
+
+   **下載 zip：** 從 [Releases](https://github.com/MbaoWang/mac-mousedetect/releases) 下載最新版的 Source code (zip) 並解壓縮，
+   用終端機進入該資料夾，再解除系統對下載檔案的隔離（用 git 下載的不需要這一步）：
+
+   ```bash
+   xattr -dr com.apple.quarantine .
+   ```
+
+3. 編譯並安裝：
+
+   ```bash
+   ./scripts/install.sh
    ```
 
 腳本會編譯、安裝到 `/Applications` 並啟動。更新時重複第 2、3 步即可。
