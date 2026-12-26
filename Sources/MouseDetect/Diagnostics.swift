@@ -1,9 +1,9 @@
 import Foundation
 import MouseDetectCore
 
-@MainActor
 enum Diagnostics {
     /// 不含序號等可識別個人裝置的資訊。
+    @MainActor
     static func report(devices: [HIDDeviceInfo], seizer: TrackpadSeizer? = nil) -> String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
         var lines = [

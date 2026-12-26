@@ -17,15 +17,17 @@ final class HIDWatcher {
         self.port = port
         IONotificationPortSetDispatchQueue(port, .main)
 
-        subscribe(port, to: kIOFirstMatchNotification) { refcon, iterator in
+        let existing = subscribe(port, to: kIOFirstMatchNotification) { refcon, iterator in
             let watcher = Unmanaged<HIDWatcher>.fromOpaque(refcon!).takeUnretainedValue()
             MainActor.assumeIsolated { watcher.added(iterator) }
-        }.map(added)
+        }
+        if let existing { added(existing) }
 
-        subscribe(port, to: kIOTerminatedNotification) { refcon, iterator in
+        let terminated = subscribe(port, to: kIOTerminatedNotification) { refcon, iterator in
             let watcher = Unmanaged<HIDWatcher>.fromOpaque(refcon!).takeUnretainedValue()
             MainActor.assumeIsolated { watcher.removed(iterator) }
-        }.map(removed)
+        }
+        if let terminated { removed(terminated) }
     }
 
     private func subscribe(
