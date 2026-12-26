@@ -107,6 +107,21 @@ tccutil reset ListenEvent io.github.mbaowang.MouseDetect
 rm -rf /Applications/MouseDetect.app && tccutil reset ListenEvent io.github.mbaowang.MouseDetect
 ```
 
+## 正式版與測試版
+
+| 分支 | 內容 | 標籤範例 |
+|---|---|---|
+| `main` | 正式版，已在實體 MacBook 上測試過 | `v1.0.1` |
+| `beta` | 測試版，新的修改先放這裡 | `v1.1.0-beta.1` |
+
+修改先進 `beta`，實機測試通過後才合併到 `main` 並發佈。安裝測試版：
+
+```bash
+git clone -b beta https://github.com/MbaoWang/mac-mousedetect.git
+```
+
+兩個版本會安裝到同一個位置，後安裝的會取代先安裝的。
+
 ## 測試狀態
 
 1.0.1 已在實體 MacBook 上測試：接上與拔掉滑鼠、⌃⌥⌘T、強制結束 App、睡眠喚醒、切換使用者、登入時啟動。
