@@ -4,6 +4,19 @@
 
 ## 安裝
 
+### 下載
+
+從 [Releases](https://github.com/MbaoWang/mac-mousedetect/releases) 下載 zip，解壓縮後把 `MouseDetect.app` 拖到「應用程式」。
+App 沒有經過 Apple 公證，第一次打開前要先解除隔離：
+
+```bash
+xattr -dr com.apple.quarantine /Applications/MouseDetect.app
+```
+
+打開後依照下方說明允許「輸入監控」。
+
+### 自行編譯
+
 需要 Xcode Command Line Tools（`xcode-select --install`）。
 
 ```bash
@@ -14,12 +27,16 @@ git clone https://github.com/MbaoWang/mac-mousedetect.git
 cd mac-mousedetect && ./scripts/install.sh
 ```
 
-腳本會編譯、安裝到 `/Applications` 並啟動。接著到「系統設定 → 隱私權與安全性 → 輸入監控」打開 MouseDetect；
+腳本會編譯、安裝到 `/Applications` 並啟動。
+
+### 權限
+
+到「系統設定 → 隱私權與安全性 → 輸入監控」打開 MouseDetect；
 如果清單裡沒有，按「＋」從「應用程式」加入。系統若要求重新打開 App，照做即可。
 
 只需要這一個權限，不需要「輔助使用」，也不需要 root。
 
-> 預設是 ad-hoc 簽章，**每次重新安裝都要重新授權一次**。有簽章憑證的話可以避免：
+> 預設是 ad-hoc 簽章，**每次更新或重新編譯都要重新授權一次**。有簽章憑證的話可以避免：
 > `SIGN_IDENTITY="憑證名稱" ./scripts/install.sh`
 
 ## 使用
