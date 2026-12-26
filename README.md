@@ -72,6 +72,7 @@ swift test
 ./scripts/build.sh
 ```
 
-`MouseDetectCore` 是純判斷邏輯，`MouseDetect` 是 IOKit 與選單列部分。推送後 GitHub Actions 會在 macOS 26 與 27 上編譯和測試。
+`MouseDetectCore` 是純判斷邏輯，`MouseDetect` 是 IOKit 與選單列部分。
+`TrackpadSeizerTests` 會短暫獨佔真實的指標裝置，預設跳過；要執行請用 `CI=1 swift test`。
 
 做法參考了 [MutePad](https://github.com/FahrilPratama/mute-pad)（MIT），程式碼為重新撰寫。
