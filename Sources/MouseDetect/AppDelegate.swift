@@ -1,6 +1,9 @@
 import AppKit
 import MouseDetectCore
+import os
 import ServiceManagement
+
+let logger = Logger(subsystem: "io.github.mbaowang.MouseDetect", category: "app")
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
@@ -16,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var policy = LockPolicy()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        quitOtherInstances()
         policy.overrides = UserDefaults.standard.dictionary(forKey: Self.overridesKey) as? [String: Bool] ?? [:]
 
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -46,7 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         seizer.reconcile(to: policy.interfacesToSeize)
 
         let newStatus = TrackpadStatus.resolve(policy: policy, held: seizer.held, failures: seizer.failures)
-        if newStatus != status { NSLog("MouseDetect: %@", newStatus.title) }
+        if newStatus != status { logger.notice("\(newStatus.logTitle, privacy: .public)") }
         status = newStatus
         updateIcon()
         updateRetryTimer()
@@ -66,22 +70,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func observeSessionChanges() {
         let center = NSWorkspace.shared.notificationCenter
-        for name in [NSWorkspace.willSleepNotification, NSWorkspace.sessionDidResignActiveNotification] {
-            center.addObserver(self, selector: #selector(suspend), name: name, object: nil)
-        }
-        for name in [NSWorkspace.didWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
-            center.addObserver(self, selector: #selector(resume), name: name, object: nil)
+        for (name, selector) in [
+            (NSWorkspace.willSleepNotification, #selector(willSleep)),
+            (NSWorkspace.didWakeNotification, #selector(didWake)),
+            (NSWorkspace.sessionDidResignActiveNotification, #selector(sessionDidResignActive)),
+            (NSWorkspace.sessionDidBecomeActiveNotification, #selector(sessionDidBecomeActive)),
+        ] {
+            center.addObserver(self, selector: selector, name: name, object: nil)
         }
     }
 
-    @objc private func suspend() {
-        policy.isSuspended = true
+    @objc private func willSleep() {
+        policy.isAsleep = true
         refresh()
     }
 
-    @objc private func resume() {
-        policy.isSuspended = false
+    @objc private func didWake() {
+        policy.isAsleep = false
         refresh()
+    }
+
+    @objc private func sessionDidResignActive() {
+        policy.isSessionInactive = true
+        refresh()
+    }
+
+    @objc private func sessionDidBecomeActive() {
+        policy.isSessionInactive = false
+        refresh()
+    }
+
+    /// 同時開兩份時，其中一份暫停了，另一份仍會佔住觸控板。以最後開啟的為準。
+    private func quitOtherInstances() {
+        guard let bundleID = Bundle.main.bundleIdentifier else { return }
+        for app in NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
+        where app.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+            app.terminate()
+        }
     }
 
     @objc private func togglePause() {
@@ -185,6 +210,11 @@ extension TrackpadStatus {
         case .needsPermission: "無法停用觸控板：需要「輸入監控」權限"
         case .failed(let code): "無法停用觸控板：錯誤 \(Diagnostics.code(code))"
         }
+    }
+
+    /// 寫入系統記錄用，不含裝置名稱（名稱裡可能有使用者的姓名）。
+    var logTitle: String {
+        if case .disabled = self { "觸控板已停用" } else { title }
     }
 
     var symbol: String {

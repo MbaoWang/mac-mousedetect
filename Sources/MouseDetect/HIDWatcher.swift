@@ -41,7 +41,7 @@ final class HIDWatcher {
             callback, Unmanaged.passUnretained(self).toOpaque(), &iterator
         )
         guard result == KERN_SUCCESS else {
-            NSLog("MouseDetect: 無法監聽 %@：0x%08x", notification, UInt32(bitPattern: result))
+            logger.error("無法監聽 \(notification, privacy: .public)：\(Diagnostics.code(result), privacy: .public)")
             return nil
         }
         iterators.append(iterator)

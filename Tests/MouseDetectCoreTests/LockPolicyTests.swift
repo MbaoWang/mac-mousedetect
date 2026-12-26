@@ -74,9 +74,20 @@ private let mouse = device(10)
         #expect(LockPolicy(devices: builtIns + [mouse]).interfacesToSeize == [1])
     }
 
-    @Test func pauseAndSuspendRelease() {
+    @Test func pauseReleases() {
         #expect(LockPolicy(devices: builtIns + [mouse], isPaused: true).interfacesToSeize.isEmpty)
-        #expect(LockPolicy(devices: builtIns + [mouse], isSuspended: true).interfacesToSeize.isEmpty)
+    }
+
+    @Test func wakingInAnotherUsersSessionDoesNotLock() {
+        var policy = LockPolicy(devices: builtIns + [mouse])
+        policy.isSessionInactive = true
+        #expect(policy.interfacesToSeize.isEmpty)
+        policy.isAsleep = true
+        #expect(policy.interfacesToSeize.isEmpty)
+        policy.isAsleep = false
+        #expect(policy.interfacesToSeize.isEmpty)
+        policy.isSessionInactive = false
+        #expect(policy.interfacesToSeize == [1])
     }
 
     @Test func overridesWinInBothDirections() {

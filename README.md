@@ -4,18 +4,7 @@
 
 ## 安裝
 
-### 下載
-
-從 [Releases](https://github.com/MbaoWang/mac-mousedetect/releases) 下載 zip，解壓縮後把 `MouseDetect.app` 拖到「應用程式」。
-App 沒有經過 Apple 公證，第一次打開前要先解除隔離：
-
-```bash
-xattr -dr com.apple.quarantine /Applications/MouseDetect.app
-```
-
-打開後依照下方說明允許「輸入監控」。
-
-### 自行編譯
+請從原始碼自行編譯。這樣可以確定執行的內容和原始碼一致，也不必手動解除 Gatekeeper 的隔離。
 
 需要 Xcode Command Line Tools（`xcode-select --install`）。
 
@@ -58,7 +47,8 @@ cd mac-mousedetect && ./scripts/install.sh
 
 USB（含 2.4G 接收器）與藍牙的滑鼠預設會觸發。外接觸控板和虛擬指標裝置（例如 Karabiner）會列出，但預設不觸發。
 
-App 看到的是「接收器有沒有插著」，不是「滑鼠有沒有開機」。另外，有些鍵盤（特別是 QMK／VIA 鍵盤）
+App 看到的是「接收器有沒有插著」，不是「滑鼠有沒有開機」。鎖定畫面時觸控板仍會保持停用，
+這時請用鍵盤解鎖，再按 ⌃⌥⌘T。另外，有些鍵盤（特別是 QMK／VIA 鍵盤）
 會同時宣告自己是滑鼠，如果被誤判，在清單中取消勾選就好。
 
 ## 運作方式
@@ -77,7 +67,8 @@ App 用 IOKit 監聽 HID 裝置，有滑鼠時以 `kIOHIDOptionsTypeSeizeDevice`
 tccutil reset ListenEvent io.github.mbaowang.MouseDetect
 ```
 
-**其他問題**：從選單選「拷貝診斷資訊」。內容包含 HID 介面清單與錯誤碼，不含序號。
+**其他問題**：從選單選「拷貝診斷資訊」。內容包含內建裝置與外接滑鼠的名稱、型號代碼與錯誤碼，不含序號。
+裝置名稱可能含有你的姓名，貼給別人前請先看過。
 
 ## 開發
 

@@ -2,7 +2,7 @@ import Foundation
 import MouseDetectCore
 
 enum Diagnostics {
-    /// 不含序號等可識別個人裝置的資訊。
+    /// 只列出內建裝置與外接指標裝置，不含序號。裝置名稱可能含有使用者的姓名。
     @MainActor
     static func report(devices: [HIDDeviceInfo], seizer: TrackpadSeizer? = nil) -> String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
@@ -16,8 +16,9 @@ enum Diagnostics {
             lines += seizer.failures.sorted { $0.key < $1.key }.map { "獨佔失敗：\(hex($0.key)) → \(code($0.value))" }
         }
 
-        lines.append("HID 介面：")
-        for device in devices.sorted(by: { $0.registryID < $1.registryID }) {
+        let relevant = devices.filter { $0.isInternal || $0.isExternalPointer }
+        lines.append("HID 介面（另有 \(devices.count - relevant.count) 個無關的未列出）：")
+        for device in relevant.sorted(by: { $0.registryID < $1.registryID }) {
             let usages = device.usages
                 .sorted { ($0.page, $0.usage) < ($1.page, $1.usage) }
                 .map { String(format: "%x/%x", $0.page, $0.usage) }

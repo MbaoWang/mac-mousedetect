@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."
 ./scripts/build.sh
 
 bundle_id=io.github.mbaowang.MouseDetect
-osascript -e "if application id \"$bundle_id\" is running then tell application id \"$bundle_id\" to quit" 2>/dev/null || true
+pkill -x -U "$UID" MouseDetect || true
+while pgrep -x -U "$UID" MouseDetect >/dev/null; do sleep 0.2; done
 rm -rf /Applications/MouseDetect.app
 cp -R build/MouseDetect.app /Applications/
 

@@ -14,19 +14,23 @@ public struct LockPolicy: Equatable, Sendable {
     /// 使用者對個別裝置的設定，key 是 `HIDDeviceInfo.deviceID`。
     public var overrides: [String: Bool]
     public var isPaused: Bool
-    /// 睡眠中或切換到其他使用者時為 true。
-    public var isSuspended: Bool
+    public var isAsleep: Bool
+    /// 切換到其他使用者時為 true。要和睡眠分開記：在別人的工作階段中喚醒時，
+    /// 背景的 App 不能把觸控板搶走。
+    public var isSessionInactive: Bool
 
     public init(
         devices: [HIDDeviceInfo] = [],
         overrides: [String: Bool] = [:],
         isPaused: Bool = false,
-        isSuspended: Bool = false
+        isAsleep: Bool = false,
+        isSessionInactive: Bool = false
     ) {
         self.devices = devices
         self.overrides = overrides
         self.isPaused = isPaused
-        self.isSuspended = isSuspended
+        self.isAsleep = isAsleep
+        self.isSessionInactive = isSessionInactive
     }
 
     public var pointers: [PointerDevice] {
@@ -51,7 +55,7 @@ public struct LockPolicy: Equatable, Sendable {
 
     /// 應該被獨佔的介面；空集合代表觸控板應該可以使用。
     public var interfacesToSeize: Set<UInt64> {
-        guard !isPaused, !isSuspended, !activeMice.isEmpty else { return [] }
+        guard !isPaused, !isAsleep, !isSessionInactive, !activeMice.isEmpty else { return [] }
         return builtInTrackpadIDs
     }
 }
