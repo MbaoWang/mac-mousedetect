@@ -33,7 +33,7 @@
 3. 在該資料夾執行：
 
    ```bash
-   xattr -dr com.apple.quarantine . && ./scripts/install.sh
+   xattr -dr com.apple.quarantine . ; ./scripts/install.sh
    ```
 
 腳本會編譯、安裝到 `/Applications` 並啟動。更新時重複第 2、3 步即可。
