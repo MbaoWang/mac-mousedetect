@@ -7,7 +7,11 @@ cd "$(dirname "$0")/.."
 
 bundle_id=io.github.mbaowang.MouseDetect
 pkill -x -U "$UID" MouseDetect || true
-while pgrep -x -U "$UID" MouseDetect >/dev/null; do sleep 0.2; done
+for _ in {1..25}; do
+    pgrep -x -U "$UID" MouseDetect >/dev/null || break
+    sleep 0.2
+done
+pkill -9 -x -U "$UID" MouseDetect || true
 rm -rf /Applications/MouseDetect.app
 cp -R build/MouseDetect.app /Applications/
 
