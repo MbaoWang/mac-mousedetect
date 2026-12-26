@@ -18,7 +18,8 @@ struct TrackpadSeizerTests {
     }
 
     private func device(where predicate: (HIDDeviceInfo) -> Bool) throws -> UInt64 {
-        try #require(watcher.devices.values.first(where: predicate)).registryID
+        let match = watcher.devices.values.first(where: predicate)
+        return try #require(match).registryID
     }
 
     @Test func seizeExcludesOthersUntilReleased() throws {
