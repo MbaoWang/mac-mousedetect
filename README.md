@@ -1,31 +1,50 @@
+<img src="Resources/AppIcon.svg" width="96" alt="">
+
 # MouseDetect
 
-接上滑鼠時自動停用 MacBook 內建觸控板，拔掉就恢復。選單列 App，支援 macOS 26 以上、Apple Silicon。
+接上滑鼠時自動停用 MacBook 內建觸控板，拔掉就恢復。
+
+- macOS 26 以上、Apple Silicon（M 系列）
+- 選單列 App，沒有視窗，也不會出現在 Dock
+- 只需要「輸入監控」一個權限，不需要「輔助使用」或管理員密碼
+- App 當掉或被強制結束時，觸控板會自動恢復
+
+> macOS 內建類似功能：「系統設定 → 輔助使用 → 指標控制 → 有滑鼠或無線觸控板時忽略內建觸控板」。
+> 如果它在你的滑鼠上正常，就不需要這個 App。
 
 ## 安裝
 
-請從原始碼自行編譯。這樣可以確定執行的內容和原始碼一致，也不必手動解除 Gatekeeper 的隔離。
+請從原始碼自行編譯，這樣可以確定執行的內容和原始碼一致。
 
-需要 Xcode Command Line Tools（`xcode-select --install`）。
+1. 安裝 Xcode Command Line Tools：
 
-```bash
-git clone https://github.com/MbaoWang/mac-mousedetect.git
-```
+   ```bash
+   xcode-select --install
+   ```
 
-```bash
-cd mac-mousedetect && ./scripts/install.sh
-```
+2. 取得原始碼，兩種方式擇一：
+   - 從 [Releases](https://github.com/MbaoWang/mac-mousedetect/releases) 下載最新版的 Source code (zip) 並解壓縮。
+   - 用 git 下載：
 
-腳本會編譯、安裝到 `/Applications` 並啟動。
+     ```bash
+     git clone https://github.com/MbaoWang/mac-mousedetect.git
+     ```
+
+3. 在該資料夾執行：
+
+   ```bash
+   xattr -dr com.apple.quarantine . && ./scripts/install.sh
+   ```
+
+腳本會編譯、安裝到 `/Applications` 並啟動。更新時重複第 2、3 步即可。
 
 ### 權限
 
 到「系統設定 → 隱私權與安全性 → 輸入監控」打開 MouseDetect；
 如果清單裡沒有，按「＋」從「應用程式」加入。系統若要求重新打開 App，照做即可。
 
-只需要這一個權限，不需要「輔助使用」，也不需要 root。
-
-> 預設是 ad-hoc 簽章，**每次更新或重新編譯都要重新授權一次**。有簽章憑證的話可以避免：
+> 預設是 ad-hoc 簽章，**每次更新或重新編譯都要重新授權一次**，「登入時啟動」也請確認是否還勾選著。
+> 有簽章憑證的話可以避免重新授權：
 > `SIGN_IDENTITY="憑證名稱" ./scripts/install.sh`
 
 ## 使用
@@ -47,9 +66,11 @@ cd mac-mousedetect && ./scripts/install.sh
 
 USB（含 2.4G 接收器）與藍牙的滑鼠預設會觸發。外接觸控板和虛擬指標裝置（例如 Karabiner）會列出，但預設不觸發。
 
-App 看到的是「接收器有沒有插著」，不是「滑鼠有沒有開機」。鎖定畫面時觸控板仍會保持停用，
-這時請用鍵盤解鎖，再按 ⌃⌥⌘T。另外，有些鍵盤（特別是 QMK／VIA 鍵盤）
-會同時宣告自己是滑鼠，如果被誤判，在清單中取消勾選就好。
+### 需要注意
+
+- **接收器插著就算有滑鼠**，即使滑鼠沒開機。帶電腦出門前記得拔掉，或按 ⌃⌥⌘T。
+- **鎖定畫面時觸控板仍會停用。** 請用鍵盤解鎖，再按 ⌃⌥⌘T。
+- **有些鍵盤會被當成滑鼠**，特別是 QMK／VIA 鍵盤。在裝置清單中取消勾選就好。
 
 ## 運作方式
 
@@ -58,6 +79,14 @@ App 用 IOKit 監聽 HID 裝置，有滑鼠時以 `kIOHIDOptionsTypeSeizeDevice`
 
 獨佔綁在 App 的行程上。App 結束、當掉或被強制結束時，核心會自動釋放，觸控板不會卡住。
 睡眠與切換使用者時也會主動釋放。
+
+## 安全與隱私
+
+- **為什麼需要「輸入監控」**：macOS 規定獨佔輸入裝置必須有這個權限。它技術上也允許讀取鍵盤輸入，
+  但 App 沒有任何讀取按鍵或觸控內容的程式碼，也不會獨佔鍵盤。
+- **沒有連網**，也沒有使用第三方套件。
+- **已啟用 Hardened Runtime**，防止其他程式注入後借用這個權限。
+- **沒有沙盒，也沒有經過 Apple 公證**，所以請自行編譯，不要使用別人給的執行檔。
 
 ## 疑難排解
 
@@ -69,6 +98,19 @@ tccutil reset ListenEvent io.github.mbaowang.MouseDetect
 
 **其他問題**：從選單選「拷貝診斷資訊」。內容包含內建裝置與外接滑鼠的名稱、型號代碼與錯誤碼，不含序號。
 裝置名稱可能含有你的姓名，貼給別人前請先看過。
+
+## 移除
+
+先在選單取消「登入時啟動」並結束 App，再執行：
+
+```bash
+rm -rf /Applications/MouseDetect.app && tccutil reset ListenEvent io.github.mbaowang.MouseDetect
+```
+
+## 測試狀態
+
+1.0.1 已在實體 MacBook 上測試：接上與拔掉滑鼠、⌃⌥⌘T、強制結束 App、睡眠喚醒、切換使用者、登入時啟動。
+獨佔與釋放的程式另外在 macOS 26.7.3 與 27.0.1 虛擬機上測試過。
 
 ## 開發
 
