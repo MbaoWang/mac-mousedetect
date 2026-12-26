@@ -34,6 +34,23 @@ jobs:
       - name: 端對端測試
         continue-on-error: true
         run: ./Tests/e2e/run.sh
+      - name: 啟動 App
+        run: |
+          build/MouseDetect.app/Contents/MacOS/MouseDetect 2> build/app.log &
+          pid=$!
+          sleep 3
+          kill -0 $pid
+          cat build/app.log
+          osascript -e 'with timeout of 5 seconds' -e 'tell application "System Events" to tell process "MouseDetect" to click menu bar item 1 of menu bar 2' -e 'end timeout' > build/click.log 2>&1 &
+          sleep 2
+          screencapture -x build/screen.png || true
+          osascript -e 'tell application "System Events" to tell process "MouseDetect" to get name of menu items of menu 1 of menu bar item 1 of menu bar 2' || true
+          cat build/click.log
+          kill $pid
+      - uses: actions/upload-artifact@v7
+        with:
+          name: screen-${{ matrix.runner }}
+          path: build/screen.png
       - name: 打包
         run: ditto -c -k --keepParent build/MouseDetect.app build/MouseDetect.zip
       - uses: actions/upload-artifact@v7

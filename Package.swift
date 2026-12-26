@@ -9,7 +9,10 @@ var targets: [Target] = [
 ]
 
 #if os(macOS)
-targets.append(.executableTarget(name: "MouseDetect", dependencies: ["MouseDetectCore"]))
+targets += [
+    .executableTarget(name: "MouseDetect", dependencies: ["MouseDetectCore"]),
+    .testTarget(name: "MouseDetectTests", dependencies: ["MouseDetect", "MouseDetectCore"]),
+]
 #endif
 
 let package = Package(

@@ -29,7 +29,7 @@ expect() {
         [[ "$got" == "$want" ]] && { echo "ok   $label ($got)"; return; }
         sleep 0.5
     done
-    echo "FAIL $label：預期 $want，實際 ${got:-找不到裝置}"
+    echo "FAIL ${label}: want=${want} got=${got:-none}"
     "$app" --diagnose
     cat build/app.log
     exit 1
@@ -45,7 +45,13 @@ done
 defaults delete "$domain" 2>/dev/null
 [[ ${#overrides[@]} -gt 0 ]] && defaults write "$domain" deviceOverrides -dict "${overrides[@]}"
 
-start "$vhid" "Fake Trackpad" FIFO 0 0
+"$vhid" "Fake Trackpad" FIFO 0 0 & pids+=($!)
+sleep 1
+if ! kill -0 "${pids[0]}" 2>/dev/null; then
+    wait "${pids[0]}"
+    echo "virtual-hid exited with status $?"
+    exit 1
+fi
 expect $free "沒有 App 時觸控板可用"
 
 start "$app" 2>build/app.log; app_pid=$last
