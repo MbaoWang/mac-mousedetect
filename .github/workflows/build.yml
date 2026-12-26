@@ -1,0 +1,42 @@
+name: Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Sources/**"
+      - "Tests/**"
+      - "Resources/**"
+      - "scripts/**"
+      - "Package.swift"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS 26, runner: macos-26 }
+          - { name: macOS 27, runner: xcode-27 }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sw_vers; swift --version; csrutil status; id -un
+      - run: swift test
+      - run: ./scripts/build.sh
+      - run: build/MouseDetect.app/Contents/MacOS/MouseDetect --diagnose
+      - name: 端對端測試
+        continue-on-error: true
+        run: ./Tests/e2e/run.sh
+      - name: 打包
+        run: ditto -c -k --keepParent build/MouseDetect.app build/MouseDetect.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MouseDetect-${{ matrix.runner }}
+          path: build/MouseDetect.zip
